@@ -1,0 +1,45 @@
+# Saves the current Bart Torvik team-results CSV to data/ every 3 hours, so the
+# Streamlit app has a recent copy when barttorvik.com blocks Streamlit's servers.
+# Commits only when the file changed; each commit redeploys the app.
+name: Fetch Torvik data
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours, at :17 past (UTC)
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-torvik
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download CSV
+        run: |
+          pip install --quiet requests
+          python fetch_torvik.py
+
+      - name: Commit if changed
+        run: |
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Torvik data"
+          git pull --rebase --quiet
+          git push

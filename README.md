@@ -8,15 +8,20 @@ eligible team, so the two teams sit where they really are.
 The Trapezoid of Excellence idea comes from Ryan Hammer.
 
 Data: the app downloads `https://barttorvik.com/<year>_team_results.csv`
-(year = the year the season ends) and caches it for an hour. If the download
-fails, it says so and lets you upload that CSV instead. It never shows old or
-made-up numbers.
+(year = the year the season ends) and caches it for an hour. barttorvik.com
+blocks Streamlit's servers, so a GitHub Action saves a copy to `data/` every
+3 hours, and the app uses that copy when the live download fails (it says so
+and shows when the copy last changed). If neither works, it lets you upload the
+CSV. It never shows made-up numbers.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `app.py` | The Streamlit app |
+| `fetch_torvik.py` | Downloads and checks the Torvik CSV; `python fetch_torvik.py` saves it to `data/` |
+| `.github/workflows/fetch-torvik.yml` | GitHub Action that runs `fetch_torvik.py` every 3 hours and commits changes |
+| `data/` | The saved CSV and when it was fetched |
 | `make_chart.py` | Chart code. `load_teams()` + `render_chart()`; still works from the command line |
 | `espn_teams.csv` | Short names and team colors |
 | `fonts/` | Anton and Archivo Black (SIL Open Font License), so the chart looks the same everywhere |
@@ -58,8 +63,10 @@ python3 make_chart.py 2027_team_results.csv two.png team_lists/my_teams.txt     
    then pick the repo, branch `main` and main file `app.py`.
 3. Click **Deploy**. Every push to `main` redeploys the app.
 
-If barttorvik.com blocks Streamlit's servers, the app shows a warning and an
-upload box: download the CSV in your browser and drop it in.
+barttorvik.com blocks Streamlit's servers, so the app reads the copy in `data/`.
+To refresh it now, open the repo's **Actions** tab, pick **Fetch Torvik data**
+and click **Run workflow**. If GitHub's servers get blocked too, run
+`python fetch_torvik.py` on your own computer and commit and push `data/`.
 
 ## Things to update
 

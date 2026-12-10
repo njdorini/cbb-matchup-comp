@@ -3,28 +3,23 @@ Trapezoid of Excellence: two-team view.
 
 Pick two tournament-eligible D1 men's teams and get the trapezoid chart with
 only those two plotted. Data is the current Bart Torvik team-results CSV,
-fetched live (cached for an hour). If the fetch fails, upload the CSV instead.
+fetched live (cached for an hour). If that fails, the app uses the copy a
+GitHub Action saves in data/ every few hours; failing that, upload the CSV.
 
 Run locally:  streamlit run app.py
 """
 import io
+import json
 from datetime import date, datetime, timezone
 
-import requests
 import streamlit as st
 import matplotlib.pyplot as plt
 
+import fetch_torvik as ft
 import make_chart as mc
 
-
-def season_end_year(today=None):
-    """Torvik names files by the year the season ends (Nov 2026 -> 2027)."""
-    today = today or date.today()
-    return today.year + 1 if today.month >= 8 else today.year
-
-
-YEAR = season_end_year()
-TORVIK_URL = f"https://barttorvik.com/{YEAR}_team_results.csv"
+YEAR = ft.season_end_year()
+TORVIK_URL = ft.torvik_url(YEAR)
 
 st.set_page_config(page_title="Trapezoid of Excellence", page_icon="🏀", layout="centered")
 
@@ -32,16 +27,25 @@ st.set_page_config(page_title="Trapezoid of Excellence", page_icon="🏀", layou
 # ------------------------------------------------------------------ data ----
 
 @st.cache_data(ttl=3600, show_spinner="Fetching current Torvik data…")
-def fetch_torvik(url):
-    """Return (csv_bytes, fetched_at_utc). Raises on any failure, so a bad
-    response is never cached and never shown as data."""
-    r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (trapezoid-app)"})
-    r.raise_for_status()
-    body = r.content
-    first_line = body.split(b"\n", 1)[0].lower()
-    if b"adjoe" not in first_line or b"team" not in first_line:
-        raise ValueError("The response wasn't the Torvik CSV (the site may have sent a web page instead).")
-    return body, datetime.now(timezone.utc)
+def fetch_live(url):
+    """Return (csv_bytes, fetched_at_utc, None) or (None, None, error).
+    Failures are cached too, so a blocked site isn't retried on every click."""
+    try:
+        return ft.download(url, timeout=10), datetime.now(timezone.utc), None
+    except Exception as e:  # network block, 403, timeout, HTML page, ...
+        return None, None, str(e)
+
+
+def read_saved(year):
+    """Return (csv_bytes, fetched_at_utc) for the copy in data/, or (None, None)."""
+    csv_path, meta_path = ft.saved_paths(year)
+    try:
+        body = csv_path.read_bytes()
+        ft.check_csv(body)
+        fetched_at = datetime.fromisoformat(json.loads(meta_path.read_text())["fetched_at"])
+        return body, fetched_at
+    except Exception:
+        return None, None
 
 
 @st.cache_data(show_spinner=False)
@@ -66,13 +70,20 @@ st.title("Trapezoid of Excellence")
 st.caption("Net Rating (AdjO − AdjD) vs. Adjusted Pace, from Bart Torvik. "
            "Pick two teams to plot them against the trapezoid.")
 
-csv_bytes, source_note = None, None
-try:
-    csv_bytes, fetched_at = fetch_torvik(TORVIK_URL)
+csv_bytes, fetched_at, live_error = fetch_live(TORVIK_URL)
+if csv_bytes is not None:
     source_note = f"Live data from barttorvik.com, fetched {fetched_at:%b %d, %Y %H:%M} UTC (refreshes hourly)."
-except Exception as e:  # network block, 403, timeout, HTML page, ...
-    st.warning(f"Couldn't fetch {TORVIK_URL} ({e}). "
-               f"Download that file in your browser and upload it here.")
+else:
+    csv_bytes, fetched_at = read_saved(YEAR)
+    if csv_bytes is not None:
+        age_h = (datetime.now(timezone.utc) - fetched_at).total_seconds() / 3600
+        age = f"{age_h:.0f} h ago" if age_h < 48 else f"{age_h / 24:.0f} days ago"
+        source_note = (f"Saved copy of barttorvik.com data, last changed {fetched_at:%b %d, %Y %H:%M} UTC "
+                       f"({age}). The live site couldn't be reached from this server.")
+    else:
+        source_note = None
+        st.warning(f"Couldn't fetch {TORVIK_URL} ({live_error}), and there's no saved copy for {YEAR}. "
+                   f"Download that file in your browser and upload it here.")
 
 with st.expander("Use a downloaded CSV instead", expanded=csv_bytes is None):
     up = st.file_uploader(f"Torvik team results CSV ({YEAR}_team_results.csv)", type="csv")
