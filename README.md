@@ -11,8 +11,8 @@ Data: the app downloads `https://barttorvik.com/<year>_team_results.csv`
 (year = the year the season ends) and caches it for an hour. barttorvik.com
 blocks cloud servers (Streamlit's and GitHub's), so the app uses the copy in
 `data/` when the live download fails (it says so and shows when the copy last
-changed). Refresh that copy by running `./update_data.sh` on your computer. If neither works, it lets you upload the
-CSV. It never shows made-up numbers.
+changed). Refresh that copy by running `./update_data.sh` on your computer. If
+neither works, it shows an error. It never shows made-up numbers.
 
 ## Files
 

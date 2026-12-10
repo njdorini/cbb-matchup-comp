@@ -4,7 +4,7 @@ Trapezoid of Excellence: two-team view.
 Pick two tournament-eligible D1 men's teams and get the trapezoid chart with
 only those two plotted. Data is the current Bart Torvik team-results CSV,
 fetched live (cached for an hour). If that fails, the app uses the copy in
-data/ (refreshed by running ./update_data.sh); failing that, upload the CSV.
+data/ (refreshed by running ./update_data.sh).
 
 Run locally:  streamlit run app.py
 """
@@ -81,22 +81,14 @@ else:
         source_note = (f"Saved copy of barttorvik.com data, last changed {fetched_at:%b %d, %Y %H:%M} UTC "
                        f"({age}). The live site couldn't be reached from this server.")
     else:
-        source_note = None
-        st.warning(f"Couldn't fetch {TORVIK_URL} ({live_error}), and there's no saved copy for {YEAR}. "
-                   f"Download that file in your browser and upload it here.")
-
-with st.expander("Use a downloaded CSV instead", expanded=csv_bytes is None):
-    up = st.file_uploader(f"Torvik team results CSV ({YEAR}_team_results.csv)", type="csv")
-    if up is not None:
-        csv_bytes, source_note = up.getvalue(), f"Uploaded file: {up.name}"
-
-if csv_bytes is None:
-    st.stop()
+        st.error(f"Couldn't fetch {TORVIK_URL} ({live_error}), and there's no saved copy for {YEAR}. "
+                 f"Run ./update_data.sh to save one.")
+        st.stop()
 
 try:
     full, warnings = load(csv_bytes)
 except Exception as e:
-    st.error(f"That file couldn't be read as Torvik team results: {e}")
+    st.error(f"The Torvik data couldn't be read: {e}")
     st.stop()
 
 st.caption(source_note)
