@@ -9,9 +9,9 @@ The Trapezoid of Excellence idea comes from Ryan Hammer.
 
 Data: the app downloads `https://barttorvik.com/<year>_team_results.csv`
 (year = the year the season ends) and caches it for an hour. barttorvik.com
-blocks Streamlit's servers, so a GitHub Action saves a copy to `data/` every
-3 hours, and the app uses that copy when the live download fails (it says so
-and shows when the copy last changed). If neither works, it lets you upload the
+blocks cloud servers (Streamlit's and GitHub's), so the app uses the copy in
+`data/` when the live download fails (it says so and shows when the copy last
+changed). Refresh that copy by running `./update_data.sh` on your computer. If neither works, it lets you upload the
 CSV. It never shows made-up numbers.
 
 ## Files
@@ -20,7 +20,7 @@ CSV. It never shows made-up numbers.
 |---|---|
 | `app.py` | The Streamlit app |
 | `fetch_torvik.py` | Downloads and checks the Torvik CSV; `python fetch_torvik.py` saves it to `data/` |
-| `.github/workflows/fetch-torvik.yml` | GitHub Action that runs `fetch_torvik.py` every 3 hours and commits changes |
+| `update_data.sh` | Runs `fetch_torvik.py`, then commits and pushes `data/` if it changed |
 | `data/` | The saved CSV and when it was fetched |
 | `make_chart.py` | Chart code. `load_teams()` + `render_chart()`; still works from the command line |
 | `espn_teams.csv` | Short names and team colors |
@@ -64,9 +64,20 @@ python3 make_chart.py 2027_team_results.csv two.png team_lists/my_teams.txt     
 3. Click **Deploy**. Every push to `main` redeploys the app.
 
 barttorvik.com blocks Streamlit's servers, so the app reads the copy in `data/`.
-To refresh it now, open the repo's **Actions** tab, pick **Fetch Torvik data**
-and click **Run workflow**. If GitHub's servers get blocked too, run
-`python fetch_torvik.py` on your own computer and commit and push `data/`.
+
+## Updating the data
+
+Torvik blocks cloud servers, so the data is refreshed from your own computer,
+only when you ask. In this folder, run:
+
+```bash
+./update_data.sh
+```
+
+It downloads the current CSV and, if it changed, commits and pushes `data/`
+(on `main` only), which redeploys the app. Agents working in this repo (Claude
+Code or others that can run shell commands) can run the same script when asked
+to update the Torvik data. Nothing runs on a schedule.
 
 ## Things to update
 

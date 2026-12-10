@@ -3,9 +3,9 @@ Download the current Bart Torvik team-results CSV.
 
 Used two ways:
   * by app.py, for the live download;
-  * by the GitHub Action (.github/workflows/fetch-torvik.yml), which runs
-    `python fetch_torvik.py` on a schedule and commits the result to data/,
-    so the app has a recent copy when barttorvik.com blocks Streamlit's servers.
+  * by update_data.sh, run by hand on your own computer, which saves the CSV
+    to data/ and pushes it, so the app has a copy when barttorvik.com blocks
+    Streamlit's servers.
 
 Run by hand:  python fetch_torvik.py      (writes data/<year>_team_results.csv)
 """

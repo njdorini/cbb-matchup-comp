@@ -3,8 +3,8 @@ Trapezoid of Excellence: two-team view.
 
 Pick two tournament-eligible D1 men's teams and get the trapezoid chart with
 only those two plotted. Data is the current Bart Torvik team-results CSV,
-fetched live (cached for an hour). If that fails, the app uses the copy a
-GitHub Action saves in data/ every few hours; failing that, upload the CSV.
+fetched live (cached for an hour). If that fails, the app uses the copy in
+data/ (refreshed by running ./update_data.sh); failing that, upload the CSV.
 
 Run locally:  streamlit run app.py
 """
