@@ -1,4 +1,4 @@
-# Trapezoid of Excellence: two-team app
+# CBB Matchup Comparison using Ryan Hammer's Trapezoid of Excellence
 
 Pick two tournament-eligible D1 men's teams and get the Trapezoid of Excellence
 chart (Net Rating vs. Adjusted Pace, Bart Torvik data) with only those two
