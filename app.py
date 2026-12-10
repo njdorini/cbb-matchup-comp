@@ -68,7 +68,7 @@ def chart_png(csv_bytes, team_a, team_b, chart_date):
 
 st.title("CBB Matchup Comparison")
 st.caption("Net Rating (AdjO − AdjD) vs. Adjusted Pace, from Bart Torvik. "
-           "Pick two teams to plot them against the trapezoid. Trapezoid idea from Ryan Hammer.")
+           "Pick two teams to plot them against the trapezoid. Based on Ryan Hammer's Trapezoid of Excellence.")
 
 csv_bytes, fetched_at, live_error = fetch_live(TORVIK_URL)
 if csv_bytes is not None:
