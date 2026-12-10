@@ -5,6 +5,8 @@ chart (Net Rating vs. Adjusted Pace, Bart Torvik data) with only those two
 teams plotted. Axes, D1 averages and the trapezoid still come from every
 eligible team, so the two teams sit where they really are.
 
+The Trapezoid of Excellence idea comes from Ryan Hammer.
+
 Data: the app downloads `https://barttorvik.com/<year>_team_results.csv`
 (year = the year the season ends) and caches it for an hour. If the download
 fails, it says so and lets you upload that CSV instead. It never shows old or
