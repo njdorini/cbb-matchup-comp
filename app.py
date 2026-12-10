@@ -21,7 +21,7 @@ import make_chart as mc
 YEAR = ft.season_end_year()
 TORVIK_URL = ft.torvik_url(YEAR)
 
-st.set_page_config(page_title="Trapezoid of Excellence", page_icon="🏀", layout="centered")
+st.set_page_config(page_title="CBB Matchup Comparison", page_icon="🏀", layout="centered")
 
 
 # ------------------------------------------------------------------ data ----
@@ -66,9 +66,9 @@ def chart_png(csv_bytes, team_a, team_b, chart_date):
 
 # -------------------------------------------------------------------- UI ----
 
-st.title("Trapezoid of Excellence")
+st.title("CBB Matchup Comparison")
 st.caption("Net Rating (AdjO − AdjD) vs. Adjusted Pace, from Bart Torvik. "
-           "Pick two teams to plot them against the trapezoid.")
+           "Pick two teams to plot them against the trapezoid. Trapezoid idea from Ryan Hammer.")
 
 csv_bytes, fetched_at, live_error = fetch_live(TORVIK_URL)
 if csv_bytes is not None:
